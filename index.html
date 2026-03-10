@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chá de Bebê - Lista Online 🎉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #ff6b6b;
+            font-size: 2.5rem;
+        }
+
+        .status-bar {
+            background: #4ecdc4;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .online-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            background: #2ecc71;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card.sold-out {
+            opacity: 0.6;
+            background: #f5f5f5;
+        }
+
+        .product-emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .product-name {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .product-quantity {
+            background: #ff6b6b;
+            color: white;
+            padding: 12px;
+            border-radius: 30px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .select-btn {
+            background: #4ecdc4;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: background 0.3s;
+            margin-top: auto;
+        }
+
+        .select-btn:hover:not(:disabled) {
+            background: #45b7b0;
+        }
+
+        .select-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .recent-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #ffd700;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            animation: bounce 1s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-content h2 {
+            color: #ff6b6b;
+            margin-bottom: 20px;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .confirm {
+            background: #4ecdc4;
+            color: white;
+        }
+
+        .cancel {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4ecdc4;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            animation: slideIn 0.3s;
+            z-index: 1001;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .product-name {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 CHÁ DE BEBÊ DO MIGUEL 🎉</h1>
+            <p style="font-size: 1.3rem; color: #666;">João, Maria e Miguel</p>
+        </div>
+
+        <div class="status-bar">
+            <div class="online-indicator">
+                <span class="dot"></span>
+                <span id="statusText">Online - Atualizando...</span>
+            </div>
+            <span id="progress">0/10 presentes</span>
+        </div>
+
+        <div id="productsGrid" class="products-grid"></div>
+
+        <div class="footer">
+            <p>💝 Escolha com amor - A lista é compartilhada com todos! 💝</p>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <h2>🎁 Confirmar presente?</h2>
+            <p id="modalProduct" style="font-size: 1.3rem; margin: 20px 0;"></p>
+            <p style="color: #ff6b6b; font-size: 1rem;">⚠️ Esta escolha será definitiva para todos!</p>
+            <div class="modal-buttons">
+                <button class="modal-btn confirm" id="confirmBtn">✅ Confirmar</button>
+                <button class="modal-btn cancel" id="cancelBtn">❌ Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =============================================
+        // CONFIGURAÇÃO DO GOOGLE SHEETS
+        // =============================================
+        
+        const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwPTZR3UuOk92iOLGfNEKL1MhtD1l3aeB1DD1Tp0w/dev';
+        
+        // =============================================
+        // VARIÁVEIS GLOBAIS
+        // =============================================
+        
+        let products = [];
+        let selectedProduct = null;
+        
+        // =============================================
+        // FUNÇÕES DE INTERFACE
+        // =============================================
+        
+        function showToast(message, isGlobal = false) {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.style.background = isGlobal ? '#ff6b6b' : '#4ecdc4';
+            toast.innerHTML = isGlobal ? `🔄 ${message}` : `🎉 ${message}`;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        function updateProgress() {
+            const chosen = products.filter(p => p.quantity < p.initialQuantity).length;
+            document.getElementById('progress').textContent = `${chosen}/${products.length} presentes`;
+        }
+        
+        function updateStatus(message) {
+            document.getElementById('statusText').textContent = message;
+        }
+        
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            
+            products.sort((a, b) => {
+                if (a.quantity > 0 && b.quantity === 0) return -1;
+                if (a.quantity === 0 && b.quantity > 0) return 1;
+                return 0;
+            });
+            
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = `product-card ${product.quantity === 0 ? 'sold-out' : ''}`;
+                
+                card.innerHTML = `
+                    <div class="product-emoji">${product.emoji}</div>
+                    <div class="product-name">${product.name}</div>
+                    <div class="product-quantity">
+                        ${product.quantity > 0 ? `🎁 ${product.quantity} disponível(eis)` : '😢 Já foi escolhido!'}
+                    </div>
+                    <button class="select-btn" 
+                            ${product.quantity === 0 ? 'disabled' : ''}
+                            onclick="selectProduct(${product.id})">
+                        ${product.quantity > 0 ? '🎀 Escolher Presente' : '💔 Indisponível'}
+                    </button>
+                `;
+                
+                grid.appendChild(card);
+            });
+            
+            updateProgress();
+        }
+        
+        window.selectProduct = function(id) {
+            selectedProduct = products.find(p => p.id === id);
+            if (selectedProduct && selectedProduct.quantity > 0) {
+                document.getElementById('modalProduct').textContent = 
+                    `${selectedProduct.emoji} ${selectedProduct.name}`;
+                document.getElementById('modal').style.display = 'flex';
+            }
+        };
+        
+        function closeModal() {
+            document.getElementById('modal').style.display = 'none';
+            selectedProduct = null;
+        }
+        
+        // =============================================
+        // FUNÇÕES DO BANCO DE DADOS ONLINE
+        // =============================================
+        
+        async function loadProducts() {
+            try {
+                updateStatus('Carregando lista...');
+                
+                const response = await fetch(`${GOOGLE_SHEETS_URL}?action=get`);
+                const data = await response.json();
+                
+                if (data && data.products) {
+                    products = data.products;
+                    renderProducts();
+                    updateStatus('Online - Conectado');
+                }
+            } catch (error) {
+                console.log('Erro ao carregar, usando dados locais:', error);
+                useLocalData();
+            }
+        }
+        
+        async function updateQuantity(productId) {
+            try {
+                updateStatus('Salvando...');
+                
+                const response = await fetch(GOOGLE_SHEETS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'update',
+                        productId: productId,
+                        timestamp: Date.now()
+                    })
+                });
+                
+                const product = products.find(p => p.id === productId);
+                if (product && product.quantity > 0) {
+                    product.quantity--;
+                    renderProducts();
+                    showToast(`Você escolheu: ${product.name}!`);
+                    
+                    setTimeout(() => loadProducts(), 2000);
+                }
+                
+                updateStatus('Online - Conectado');
+                
+            } catch (error) {
+                console.log('Erro ao atualizar:', error);
+                showToast('Erro ao salvar. Tente novamente!', true);
+                updateStatus('Erro de conexão');
+            }
+        }
+        
+        function useLocalData() {
+            products = [
+                { id: 1, name: "Fraldas", emoji: "👶", quantity: 5, initialQuantity: 5 },
+                { id: 2, name: "Carrinho", emoji: "🚗", quantity: 2, initialQuantity: 2 },
+                { id: 3, name: "Berço", emoji: "🛏️", quantity: 1, initialQuantity: 1 },
+                { id: 4, name: "Roupinhas", emoji: "👕", quantity: 4, initialQuantity: 4 },
+                { id: 5, name: "Mamadeiras", emoji: "🍼", quantity: 3, initialQuantity: 3 },
+                { id: 6, name: "Chupetas", emoji: "🍼", quantity: 6, initialQuantity: 6 },
+                { id: 7, name: "Banheira", emoji: "🛁", quantity: 2, initialQuantity: 2 },
+                { id: 8, name: "Brinquedos", emoji: "🧸", quantity: 4, initialQuantity: 4 },
+                { id: 9, name: "Cobertor", emoji: "🛌", quantity: 3, initialQuantity: 3 },
+                { id: 10, name: "Cadeirinha", emoji: "💺", quantity: 2, initialQuantity: 2 }
+            ];
+            renderProducts();
+            updateStatus('Offline - Dados locais');
+        }
+        
+        // =============================================
+        // EVENT LISTENERS
+        // =============================================
+        
+        document.getElementById('confirmBtn').addEventListener('click', async () => {
+            if (selectedProduct) {
+                await updateQuantity(selectedProduct.id);
+                closeModal();
+            }
+        });
+        
+        document.getElementById('cancelBtn').addEventListener('click', closeModal);
+        
+        window.addEventListener('click', (e) => {
+            if (e.target === document.getElementById('modal')) {
+                closeModal();
+            }
+        });
+        
+        // =============================================
+        // INICIALIZAÇÃO
+        // =============================================
+        
+        loadProducts();
+        setInterval(loadProducts, 10000);
+        
+        console.log('✅ Sistema online sem preços funcionando!');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+const GOOGLE_SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxq6_KBEBa4ly74hSMIyp05llgiaZzdtZgt87nb0QyR_eyhjOItAsh7mkLD5hBQ5W8O/exec';
